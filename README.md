@@ -9,6 +9,8 @@ Eine Lovelace-Karte für Home Assistant, die alles rund um den **SodaStream Ulti
 - Farbbalken für **Größe (S/M/L)** und **Kohlensäure (ohne/wenig/mittel/stark)**
 - Knopf **„Zylinder getauscht“** mit Sicherheitsfrage
 
+Nicht enthalten: Geschmack (zu granular für die Messung, siehe unten).
+
 Die Karte passt sich hellen und dunklen Themes an.
 
 ## Voraussetzungen
@@ -76,8 +78,13 @@ Die Karte zeigt nur an – gezählt wird vom Node-RED-Flow. So sieht ein SodaStr
 | Nachlauf | ≈ 3 W, dann ≈ 1,5 W | ca. 10 Minuten, danach Ruhe – wird ignoriert |
 
 Eine Füllung gilt als beendet, wenn 40 s lang keine Pumpe mehr läuft. Die Stufe wenig / mittel / stark ergibt sich aus Höhe und
-Dauer des Kohlensäure-Werts. *wenig* ist gut erkennbar, *mittel* und *stark* liegen nahe beieinander. Geschmack (Ultimate mit
-Geschmackskartusche) wird **nicht** erfasst – mit Geschmack kann die Stufe eine zu hoch ausfallen.
+Dauer des Kohlensäure-Werts. *wenig* ist gut erkennbar, *mittel* und *stark* liegen nahe beieinander.
+
+> **Geschmack ist nicht abbildbar.** Die Geschmackspumpe des Ultimate (Stufe 1–4 und Boost) ist für die Steckdosen-Messung zu
+> granular: Sie erzeugt nur einen kurzen Ausschlag von 4–5 W, der im 6-s-Raster der Steckdose mal getroffen wird und mal nicht,
+> nicht mit der Stufe steigt und genau im Bereich von „wenig Kohlensäure“ liegt. Geschmack, Geschmacksstufe und Kartuschen-Füllstand
+> werden deshalb nicht erfasst. Mit Geschmack kann die Kohlensäure-Stufe eine zu hoch ausfallen – Größe, Liter und CO₂-Verbrauch
+> stimmen trotzdem.
 
 1. **Helfer anlegen** (Einstellungen → Geräte & Dienste → Helfer):
    Zähler `sodastream_gesamt`, `sodastream_portionen`, `sodastream_s_250_ml`, `sodastream_m_500_ml`, `sodastream_l_750_ml`,
