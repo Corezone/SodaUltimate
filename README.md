@@ -28,7 +28,7 @@ Die Karte passt sich hellen und dunklen Themes an.
 ## Installation über HACS
 
 1. HACS → Frontend → Menü (⋮) → **Benutzerdefinierte Repositories**
-2. `https://github.com/Corezone/sodastream-card` als Typ **Dashboard** hinzufügen
+2. `https://github.com/Corezone/SodaUltimate` als Typ **Dashboard** hinzufügen
 3. „SodaStream Card“ installieren und den Browser neu laden
 
 ## Verwendung

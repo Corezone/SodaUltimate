@@ -1,6 +1,6 @@
 // SodaStream Card für Home Assistant – alles auf einen Blick
 // (CO2-Zylinder, Liter heute/Woche, letzte Füllung, Größen- und Kohlensäure-Statistik)
-// https://github.com/Corezone/sodastream-card · MIT-Lizenz
+// https://github.com/Corezone/SodaUltimate · MIT-Lizenz
 // Nutzung: type: custom:sodastream-card  (alle Entitäten per Optionen änderbar, siehe README)
 const SODASTREAM_CARD_VERSION = '1.0.0';
 console.info(`%c SODASTREAM-CARD %c v${SODASTREAM_CARD_VERSION} `, 'color:#fff;background:#0E8C80;font-weight:600', 'color:#0E8C80;background:#E3EFEC');
@@ -181,4 +181,4 @@ class SodastreamCard extends HTMLElement {
 if (!customElements.get('sodastream-card')) customElements.define('sodastream-card', SodastreamCard);
 window.customCards = window.customCards || [];
 window.customCards.push({ type: 'sodastream-card', name: 'SodaStream Card', preview: false,
-  description: 'CO2-Zylinder, Liter heute, letzte Füllung und Statistik', documentationURL: 'https://github.com/Corezone/sodastream-card' });
+  description: 'CO2-Zylinder, Liter heute, letzte Füllung und Statistik', documentationURL: 'https://github.com/Corezone/SodaUltimate' });
