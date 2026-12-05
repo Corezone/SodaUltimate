@@ -1,6 +1,6 @@
 # SodaStream Card
 
-Eine Lovelace-Karte für Home Assistant, die alles rund um den Wassersprudler auf einen Blick zeigt:
+Eine Lovelace-Karte für Home Assistant, die alles rund um den **SodaStream Ultimate** auf einen Blick zeigt:
 
 - **CO₂-Zylinder** als Grafik mit Füllstand und aufsteigenden Bläschen (petrol, unter 30 % orange, unter 10 % rot)
 - **Liter heute** groß, dazu Füllungen und Liter der Woche
@@ -10,6 +10,18 @@ Eine Lovelace-Karte für Home Assistant, die alles rund um den Wassersprudler au
 - Knopf **„Zylinder getauscht“** mit Sicherheitsfrage
 
 Die Karte passt sich hellen und dunklen Themes an.
+
+## Voraussetzungen
+
+- **SodaStream Ultimate** (Knöpfe S 250 ml / M 500 ml / L 750 ml, Kohlensäure ohne / wenig / mittel / stark).
+  Der Ultimate hat keine eigene Schnittstelle – erkannt wird alles über den Stromverbrauch.
+- **Shelly-Steckdose mit Leistungsmessung** (z. B. Shelly Plug S / Plus Plug S / Plug S Gen3), eingebunden in Home Assistant
+  über die Shelly-Integration. Der SodaStream hängt an dieser Steckdose.
+- **Node-RED** (Home-Assistant-App) mit `node-red-contrib-home-assistant-websocket` für die Erkennung – der fertige Flow liegt in
+  [`nodered/sodastream-flow.json`](nodered/sodastream-flow.json).
+- Die **Helfer** aus der Tabelle unten (Zähler, Datum/Zeit, Text, Knopf) und drei Sensoren für Liter (siehe „Einrichtung“).
+
+> Andere SodaStream-Modelle oder Steckdosen funktionieren nur, wenn man die Grenzwerte im Flow an eigene Messungen anpasst.
 
 ## Installation über HACS
 
@@ -51,11 +63,40 @@ portionen_max: 200
 dashboard: /lovelace/kueche
 ```
 
-## Woher kommen die Werte?
+## Einrichtung der Erkennung (Shelly + Node-RED)
 
-Die Karte zeigt nur an – gezählt wird woanders. Im Original erkennt ein Node-RED-Flow jede Füllung über eine
-Shelly-Steckdose am Gerät (Wasserpumpe ≈ 15 W pro 250-ml-Portion, Kohlensäure-Ventil danach 5–6 W) und
-erhöht die Zähler. Jede andere Quelle (Automation, Knopf, Integration) funktioniert genauso.
+Die Karte zeigt nur an – gezählt wird vom Node-RED-Flow. So sieht ein SodaStream Ultimate an der Shelly-Steckdose aus
+(Messwert ca. alle 6 s):
+
+| Phase | Leistung | Bedeutung |
+|---|---|---|
+| Ruhe | 0 – 0,6 W | Standby |
+| Wasserpumpe | ≈ 15 W | ein kurzer Ausschlag je **250-ml-Portion** → S = 1, M = 2, L = 3 |
+| direkt danach | 5 – 6 W | **Kohlensäure**-Ventil (ohne Kohlensäure nur 2,6 – 3,9 W) |
+| Nachlauf | ≈ 3 W, dann ≈ 1,5 W | ca. 10 Minuten, danach Ruhe – wird ignoriert |
+
+Eine Füllung gilt als beendet, wenn 40 s lang keine Pumpe mehr läuft. Die Stufe wenig / mittel / stark ergibt sich aus Höhe und
+Dauer des Kohlensäure-Werts. *wenig* ist gut erkennbar, *mittel* und *stark* liegen nahe beieinander. Geschmack (Ultimate mit
+Geschmackskartusche) wird **nicht** erfasst – mit Geschmack kann die Stufe eine zu hoch ausfallen.
+
+1. **Helfer anlegen** (Einstellungen → Geräte & Dienste → Helfer):
+   Zähler `sodastream_gesamt`, `sodastream_portionen`, `sodastream_s_250_ml`, `sodastream_m_500_ml`, `sodastream_l_750_ml`,
+   `sodastream_ohne_kohlensaure`, `sodastream_low`, `sodastream_middle`, `sodastream_high`, `sodastream_seit_zylinderwechsel`,
+   Text `sodastream_letzter_vorgang`, Datum/Zeit `sodastream_letzte_fullung` und `sodastream_zylinder_getauscht_am`,
+   Knopf `sodastream_zylinder_getauscht`.
+2. **Sensoren** (Template- und Verbrauchszähler-Helfer):
+   - `sensor.sodastream_liter_gesamt` (Template): `{{ states('counter.sodastream_portionen') | int(0) * 0.25 }}`, Einheit L, Zustandsklasse *total_increasing*
+   - `sensor.sodastream_zylinder` (Template, %): `{{ (([240 - states('counter.sodastream_seit_zylinderwechsel') | int(0), 0] | max) / 240 * 100) | round(0) }}`
+   - Verbrauchszähler auf `sensor.sodastream_liter_gesamt`: `sodastream_liter_heute` (täglich) und `sodastream_liter_woche` (wöchentlich)
+   - Template `sodastream_fullungen_gesamt` = `{{ states('counter.sodastream_gesamt') | int(0) }}` (total_increasing) und
+     Verbrauchszähler `sodastream_fullungen_heute` (täglich) darauf
+3. **Automation „Zylinder getauscht“**: beim Druck auf `input_button.sodastream_zylinder_getauscht`
+   `counter.reset` auf `counter.sodastream_seit_zylinderwechsel` und `input_datetime.set_datetime` mit jetzt.
+4. **Flow importieren**: Node-RED → Menü → Importieren → `nodered/sodastream-flow.json`.
+   Im Node **Leistung** den Leistungssensor der Shelly-Steckdose eintragen und bei beiden Home-Assistant-Nodes den Server wählen.
+
+Ein 60-l-CO₂-Zylinder reicht für etwa 240 Portionen à 250 ml mit Kohlensäure. Füllungen ohne Kohlensäure zählen nicht zum
+Zylinder.
 
 ## Lizenz
 
