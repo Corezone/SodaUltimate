@@ -80,6 +80,12 @@ Die Karte zeigt nur an – gezählt wird vom Node-RED-Flow. So sieht ein SodaStr
 Eine Füllung gilt als beendet, wenn 40 s lang keine Pumpe mehr läuft. Die Stufe wenig / mittel / stark ergibt sich aus Höhe und
 Dauer des Kohlensäure-Werts. *wenig* ist gut erkennbar, *mittel* und *stark* liegen nahe beieinander.
 
+Im 6-s-Raster wird die Kohlensäure-Spitze oft verpasst – auch eine *starke* Füllung zeigt dann nur 3 – 4,7 W und sähe aus wie
+„ohne Kohlensäure“. Ohne klare Spitze (unter 4,8 W) zählt der Flow die Füllung deshalb als **Standardstufe** aus dem Helfer
+`input_select.sodastream_standardstufe` (Optionen `ohne Kohlensäure`, `wenig`, `mittel`, `stark`; fehlt der Helfer: *stark*).
+Am besten die Stufe einstellen, die man meistens sprudelt. Der Helfer wird über den Home-Assistant-Server in Node-RED gelesen
+(„Expose to global context“ muss aktiv sein, Standard).
+
 > **Geschmack ist nicht abbildbar.** Die Geschmackspumpe des Ultimate (Stufe 1–4 und Boost) ist für die Steckdosen-Messung zu
 > granular: Sie erzeugt nur einen kurzen Ausschlag von 4–5 W, der im 6-s-Raster der Steckdose mal getroffen wird und mal nicht,
 > nicht mit der Stufe steigt und genau im Bereich von „wenig Kohlensäure“ liegt. Geschmack, Geschmacksstufe und Kartuschen-Füllstand
@@ -90,7 +96,7 @@ Dauer des Kohlensäure-Werts. *wenig* ist gut erkennbar, *mittel* und *stark* li
    Zähler `sodastream_gesamt`, `sodastream_portionen`, `sodastream_s_250_ml`, `sodastream_m_500_ml`, `sodastream_l_750_ml`,
    `sodastream_ohne_kohlensaure`, `sodastream_low`, `sodastream_middle`, `sodastream_high`, `sodastream_seit_zylinderwechsel`,
    Text `sodastream_letzter_vorgang`, Datum/Zeit `sodastream_letzte_fullung` und `sodastream_zylinder_getauscht_am`,
-   Knopf `sodastream_zylinder_getauscht`.
+   Knopf `sodastream_zylinder_getauscht`, Auswahl `sodastream_standardstufe` (siehe oben).
 2. **Sensoren** (Template- und Verbrauchszähler-Helfer):
    - `sensor.sodastream_liter_gesamt` (Template): `{{ states('counter.sodastream_portionen') | int(0) * 0.25 }}`, Einheit L, Zustandsklasse *total_increasing*
    - `sensor.sodastream_zylinder` (Template, %): `{{ (([240 - states('counter.sodastream_seit_zylinderwechsel') | int(0), 0] | max) / 240 * 100) | round(0) }}`
